@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meesho Auto-Lister Pro | Admin Control Panel</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e11d48'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+</head>
+<body>
+
+  <!-- AUTH VIEW -->
+  <div id="auth-view" class="auth-wrapper">
+    <div class="auth-card">
+      <span class="brand-badge">Meesho Auto-Lister SaaS</span>
+      <h2 class="auth-title">Admin Portal</h2>
+      <p class="auth-desc">Manage Meesho seller subscriptions, 7-day trials, plans, and user permissions.</p>
+
+      <div id="login-error" style="display:none; background:#fee2e2; color:#b91c1c; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:16px;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label>Administrator Email</label>
+          <input type="email" id="admin-email" class="form-control" value="admin@meeshoautofill.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="admin-password" class="form-control" value="Admin@123456" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100" style="padding:12px; margin-top:8px;">Sign In to Dashboard</button>
+      </form>
+      <div style="margin-top:20px; font-size:12px; color:#64748b; text-align:center;">
+        Default Credentials: <code>admin@meeshoautofill.com</code> / <code>Admin@123456</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP LAYOUT -->
+  <div id="app-layout" style="display:none;">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#e11d48"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          Meesho<span>AutoFill</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-view="overview">
+          <span>📊</span> Overview & Metrics
+        </a>
+        <a class="nav-item" data-view="users">
+          <span>👥</span> Users & 7-Day Trials
+        </a>
+        <a class="nav-item" data-view="plans">
+          <span>💎</span> Subscription Plans
+        </a>
+        <a class="nav-item" data-view="payments">
+          <span>💳</span> Payment History
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          Admin Active<br><strong style="color:#fff;">Full Access</strong>
+        </div>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" style="background:#1e293b; color:#cbd5e1; border:none;">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      
+      <!-- TOP BAR -->
+      <div class="top-bar">
+        <div>
+          <h1 class="page-title">Management Dashboard</h1>
+          <p class="page-subtitle">Commercial control panel for Meesho automatic listing extension</p>
+        </div>
+        <div>
+          <a href="https://supplier.meesho.com" target="_blank" class="btn btn-secondary btn-sm">
+            Open Meesho Supplier Panel ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- VIEW: OVERVIEW -->
+      <div id="view-overview" class="view-panel">
+        
+        <!-- STATS -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value" id="stat-total-users">-</div>
+            <div class="stat-meta" style="color:#64748b;">Registered sellers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active 7-Day Trials</div>
+            <div class="stat-value" id="stat-active-trials" style="color:#7c3aed;">-</div>
+            <div class="stat-meta" style="color:#7c3aed;">In trial evaluation</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Paid Subscribers</div>
+            <div class="stat-value" id="stat-paid-users" style="color:#15803d;">-</div>
+            <div class="stat-meta" style="color:#15803d;">Active subscriptions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Expired Accounts</div>
+            <div class="stat-value" id="stat-expired-users" style="color:#b91c1c;">-</div>
+            <div class="stat-meta" style="color:#b91c1c;">Trial/Plan elapsed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="stat-revenue" style="color:#e11d48;">-</div>
+            <div class="stat-meta" style="color:#e11d48;">INR gross receipts</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Category Profiles</div>
+            <div class="stat-value" id="stat-profiles">-</div>
+            <div class="stat-meta" style="color:#64748b;">Clothing, Elec, Home, etc.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Automations Run</div>
+            <div class="stat-value" id="stat-listings" style="color:#0284c7;">-</div>
+            <div class="stat-meta" style="color:#0284c7;">Form auto-fills logged</div>
+          </div>
+        </div>
+
+        <!-- RECENT USERS -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Recent Registrations</h3>
+            <button class="btn btn-secondary btn-sm" onclick="switchView('users')">View All Users →</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Seller / Email</th>
+                  <th>Phone Number</th>
+                  <th>Subscription Status</th>
+                  <th>Registered On</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: USERS -->
+      <div id="view-users" class="view-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">User Accounts & Subscription Controls</h3>
+            <span style="font-size:13px; color:#64748b;">Manage free trial periods, extensions, plans, and account access</span>
+          </div>
+          <div class="card-body">
+            
+            <div class="filter-bar">
+              <input type="text" id="user-search" class="form-control search-input" placeholder="Search by name, email, or phone...">
+              <select id="user-status-filter" class="form-control" style="width:200px;">
+                <option value="all">All Statuses</option>
+                <option value="trial">7-Day Free Trial</option>
+                <option value="active">Active Paid</option>
+                <option value="expired">Expired</option>
+                <option value="deactivated">Deactivated</option>
+              </select>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User Details</th>
+                    <th>Plan / Status</th>
+                    <th>Trial / Sub Remaining</th>
+                    <th>Profiles</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: PLANS -->
+      <div id="view-plans" class="view-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Subscription Plans & Pricing</h3>
+          </div>
+          <div class="card-body">
+            <div id="plans-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:24px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: PAYMENTS -->
+      <div id="view-payments" class="view-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Payment & Billing History</h3>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Amount</th>
+                  <th>Plan</th>
+                  <th>Payment Method</th>
+                  <th>Transaction ID</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="payments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: EXTEND TRIAL -->
+  <div id="extend-trial-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Extend Free Trial Period</h3>
+        <button class="modal-close" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="trial-user-id">
+        <p style="margin-bottom:14px;">Extending trial for seller: <strong id="trial-user-name"></strong></p>
+        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Current Trial Ends At: <strong id="trial-current-end"></strong></p>
+
+        <div class="form-group">
+          <label>Option A: Add Additional Days to Trial</label>
+          <select id="trial-add-days" class="form-control">
+            <option value="7">+7 Days (Extra 1 Week)</option>
+            <option value="14" selected>+14 Days (Extra 2 Weeks)</option>
+            <option value="30">+30 Days (Extra 1 Month)</option>
+            <option value="60">+60 Days (Extra 2 Months)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <label>Option B: Or Specify Custom Expiration Date & Time</label>
+          <input type="datetime-local" id="trial-custom-date" class="form-control">
+          <small style="color:#64748b;">(Leave blank to use Option A additional days)</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitExtendTrial()">Save & Extend Trial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MODIFY SUBSCRIPTION -->
+  <div id="modify-sub-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Modify User Subscription</h3>
+        <button class="modal-close" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="sub-user-id">
+        <p style="margin-bottom:14px;">User: <strong id="sub-user-name"></strong></p>
+
+        <div class="form-group">
+          <label>Subscription Status</label>
+          <select id="sub-status-select" class="form-control">
+            <option value="trial">Free Trial</option>
+            <option value="active">Active Paid</option>
+            <option value="expired">Expired</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Assigned Plan</label>
+          <select id="sub-plan-select" class="form-control">
+            <option value="1">Free Trial (7 Days)</option>
+            <option value="2">Pro Monthly (30 Days)</option>
+            <option value="3">Pro Quarterly (90 Days)</option>
+            <option value="4">Annual Enterprise (365 Days)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Add Days to Expiry</label>
+          <input type="number" id="sub-add-days" class="form-control" placeholder="e.g. 30">
+        </div>
+
+        <div class="form-group">
+          <label>Or Exact Expiration Date</label>
+          <input type="datetime-local" id="sub-custom-exp" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitModifySub()">Update Subscription</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT PLAN -->
+  <div id="edit-plan-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Subscription Plan</h3>
+        <button class="modal-close" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="plan-id">
+        <div class="form-group">
+          <label>Plan Name</label>
+          <input type="text" id="plan-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Price (INR ₹)</label>
+          <input type="number" id="plan-price" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Duration (Days)</label>
+          <input type="number" id="plan-days" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="plan-desc" class="form-control" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditPlan()">Save Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER DETAILS -->
+  <div id="user-details-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box" style="width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Seller Profile & Details</h3>
+        <button class="modal-close" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body" id="user-details-content"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

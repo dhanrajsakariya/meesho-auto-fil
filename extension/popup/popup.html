@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meesho Auto-Lister Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo-icon">M</div>
+      <div>
+        <div class="brand-title">Meesho Auto-Lister</div>
+        <div class="brand-sub">Exclusive Supplier Automation</div>
+      </div>
+    </div>
+    <div id="user-badge-container">
+      <span id="sub-badge" class="badge badge-trial">Checking...</span>
+    </div>
+  </header>
+
+  <!-- ALERT NOTIFICATION BANNER -->
+  <div id="alert-banner" class="alert-banner" style="display:none;"></div>
+
+  <!-- AUTH CONTAINER (Shown when logged out) -->
+  <div id="auth-container" class="view-panel" style="display:none;">
+    <div class="auth-tabs">
+      <button class="tab-btn active" id="tab-login-btn">Login</button>
+      <button class="tab-btn" id="tab-signup-btn">Sign Up (7-Day Free Trial)</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="login-form" class="auth-form">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" class="form-control" placeholder="seller@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Sign In to Extension</button>
+      <div class="form-hint">New seller? Switch to <strong>Sign Up</strong> for immediate 7-day free trial.</div>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form id="signup-form" class="auth-form" style="display:none;">
+      <div class="trial-pill">🎁 7-Day Full Access Free Trial Included</div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" class="form-control" placeholder="e.g. Ramesh Patel" required>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signup-email" class="form-control" placeholder="seller@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="signup-phone" class="form-control" placeholder="+91 9876543210" required>
+      </div>
+      <div class="form-group">
+        <label>Create Password</label>
+        <input type="password" id="signup-password" class="form-control" placeholder="Min 6 characters" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Activate Free 7-Day Trial</button>
+    </form>
+  </div>
+
+  <!-- MAIN APP CONTAINER (Shown when logged in) -->
+  <div id="main-container" class="view-panel" style="display:none;">
+    
+    <!-- MEESHO TAB STATUS NOTICE -->
+    <div id="meesho-tab-notice" class="meesho-notice">
+      <span id="tab-status-icon">⚪</span>
+      <span id="tab-status-text">Detecting active Meesho supplier tab...</span>
+    </div>
+
+    <!-- PROFILE SELECTION & 1-CLICK RUN -->
+    <div class="section-card">
+      <div class="section-header">
+        <label class="section-title">Category Profile</label>
+        <span id="profile-count-badge" class="count-badge">0 profiles</span>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <select id="profile-select" class="form-control">
+          <option value="">Loading profiles...</option>
+        </select>
+      </div>
+
+      <!-- Quick Summary of Selected Profile -->
+      <div id="profile-preview-box" class="preview-box">
+        <div class="preview-row">
+          <span class="preview-key">Category:</span>
+          <strong id="prev-cat" class="preview-val">-</strong>
+        </div>
+        <div class="preview-row">
+          <span class="preview-key">Price / MRP:</span>
+          <span id="prev-price" class="preview-val">-</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-key">GST / HSN:</span>
+          <span id="prev-gst" class="preview-val">-</span>
+        </div>
+        <div class="preview-row">
+          <span class="preview-key">Brand / Fabric:</span>
+          <span id="prev-attr" class="preview-val">-</span>
+        </div>
+      </div>
+
+      <!-- RUN BUTTON -->
+      <button id="run-autofill-btn" class="btn btn-run w-100">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span>1-Click Auto Fill Meesho Form</span>
+      </button>
+
+      <button id="scan-page-btn" class="btn btn-secondary w-100" style="margin-top:8px;">
+        🔍 Scan Current Page Form Fields
+      </button>
+    </div>
+
+    <!-- PROFILE CRUD CONTROLS -->
+    <div class="action-grid">
+      <button id="create-profile-btn" class="action-btn">
+        <span>➕</span> New Profile
+      </button>
+      <button id="edit-profile-btn" class="action-btn">
+        <span>✏️</span> Edit
+      </button>
+      <button id="duplicate-profile-btn" class="action-btn">
+        <span>📄</span> Duplicate
+      </button>
+      <button id="delete-profile-btn" class="action-btn text-danger">
+        <span>🗑️</span> Delete
+      </button>
+    </div>
+
+    <!-- IMPORT & EXPORT BAR -->
+    <div class="io-bar">
+      <button id="export-json-btn" class="btn btn-outline btn-sm">
+        📤 Export JSON
+      </button>
+      <label class="btn btn-outline btn-sm" style="margin:0; cursor:pointer;">
+        📥 Import JSON
+        <input type="file" id="import-json-input" accept=".json" style="display:none;">
+      </label>
+    </div>
+
+    <!-- FOOTER INFO & LOGOUT -->
+    <div class="app-footer">
+      <div class="footer-user">
+        <span id="user-display-email">user@meesho.com</span>
+      </div>
+      <div class="footer-links">
+        <a href="http://localhost:5000/admin" target="_blank" class="footer-link">Admin</a>
+        <button id="logout-btn" class="logout-btn">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROFILE EDITOR -->
+  <div id="profile-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title" class="modal-title-text">Create Category Profile</h3>
+        <button id="close-modal-btn" class="modal-close-btn">✕</button>
+      </div>
+      <div class="modal-content">
+        <input type="hidden" id="edit-profile-id">
+
+        <div class="form-group">
+          <label>Profile Name <span class="req">*</span></label>
+          <input type="text" id="prof-name" class="form-control" placeholder="e.g. Cotton Sarees Festive" required>
+        </div>
+
+        <div class="form-group">
+          <label>Product Category <span class="req">*</span></label>
+          <select id="prof-cat" class="form-control">
+            <option value="Clothing">Clothing (Men / Women / Kids)</option>
+            <option value="Electronics">Electronics & Accessories</option>
+            <option value="Home & Kitchen">Home & Kitchen</option>
+            <option value="Beauty & Personal Care">Beauty & Personal Care</option>
+            <option value="Accessories">Accessories & Bags</option>
+            <option value="Footwear">Footwear</option>
+            <option value="Jewellery">Jewellery</option>
+            <option value="Other">Other Category</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Sub-Category / Type</label>
+          <input type="text" id="prof-subcat" class="form-control" placeholder="e.g. Topwear / Shirts">
+        </div>
+
+        <div class="form-group">
+          <label>Product Title / Name</label>
+          <input type="text" id="prof-title" class="form-control" placeholder="Default product title">
+        </div>
+
+        <div class="form-group">
+          <label>Product Description</label>
+          <textarea id="prof-desc" class="form-control" rows="3" placeholder="Detailed product description..."></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Meesho Price (₹)</label>
+            <input type="number" id="prof-price" class="form-control" placeholder="499">
+          </div>
+          <div class="form-group">
+            <label>MRP (₹)</label>
+            <input type="number" id="prof-mrp" class="form-control" placeholder="1299">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Wrong/Defective Return (₹)</label>
+            <input type="number" id="prof-return-price" class="form-control" placeholder="469">
+          </div>
+          <div class="form-group">
+            <label>Inventory / Quantity</label>
+            <input type="number" id="prof-inventory" class="form-control" placeholder="100">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>GST Percentage (%)</label>
+            <select id="prof-gst" class="form-control">
+              <option value="0">0%</option>
+              <option value="3">3%</option>
+              <option value="5" selected>5%</option>
+              <option value="12">12%</option>
+              <option value="18">18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>HSN Code</label>
+            <input type="text" id="prof-hsn" class="form-control" placeholder="e.g. 6205">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Brand</label>
+            <input type="text" id="prof-brand" class="form-control" placeholder="Generic">
+          </div>
+          <div class="form-group">
+            <label>Weight (Grams)</label>
+            <input type="number" id="prof-weight" class="form-control" placeholder="300">
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Pkg L (cm)</label>
+            <input type="number" id="prof-len" class="form-control" placeholder="25">
+          </div>
+          <div class="form-group">
+            <label>Pkg W (cm)</label>
+            <input type="number" id="prof-wid" class="form-control" placeholder="20">
+          </div>
+          <div class="form-group">
+            <label>Pkg H (cm)</label>
+            <input type="number" id="prof-ht" class="form-control" placeholder="4">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Country of Origin</label>
+          <input type="text" id="prof-origin" class="form-control" value="India">
+        </div>
+
+        <div class="form-group">
+          <label>Manufacturer Details</label>
+          <input type="text" id="prof-manufacturer" class="form-control" placeholder="Company Name & Address">
+        </div>
+
+        <div class="form-group">
+          <label>Packer Details</label>
+          <input type="text" id="prof-packer" class="form-control" placeholder="Company Name & Address">
+        </div>
+
+        <div class="form-group">
+          <label>Material / Fabric / Additional Specs (JSON or Key-Value)</label>
+          <textarea id="prof-extra-json" class="form-control" rows="2" placeholder='{"fabric": "Pure Cotton", "pattern": "Solid"}'></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="cancel-profile-btn" class="btn btn-secondary">Cancel</button>
+        <button id="save-profile-btn" class="btn btn-primary">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Meesho Catalog Autofill Pro",
+  "version": "1.0.0",
+  "description": "Profile-based product listing automation exclusively for Meesho Supplier Panel.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open Meesho Catalog Autofill Side Panel",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "notifications",
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://supplier.meesho.com/*",
+    "*://*.supplier.meesho.com/*",
+    "http://localhost:5000/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://supplier.meesho.com/*",
+        "*://*.supplier.meesho.com/*"
+      ],
+      "js": [
+        "content/meesho-scanner.js",
+        "content/meesho-autofill.js",
+        "content/floating-widget.js"
+      ],
+      "css": [
+        "content/widget-style.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
